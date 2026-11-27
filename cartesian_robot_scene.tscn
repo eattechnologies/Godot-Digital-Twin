@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://bex8ye1k277mw"]
+[gd_scene load_steps=15 format=3 uid="uid://bex8ye1k277mw"]
 
 [ext_resource type="Script" path="res://Scripts/CommData.cs" id="1_xwwcn"]
 [ext_resource type="Script" path="res://Scripts/TCPCommunication.cs" id="2_m7xkc"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://dolmw5msydqa8" path="res://models/cartesian_robot/X-Axis.glb" id="5_duyki"]
 [ext_resource type="PackedScene" uid="uid://dyfkcsaub572o" path="res://models/cartesian_robot/Y-Axis.glb" id="6_gd08h"]
 [ext_resource type="PackedScene" uid="uid://dgp0skeqjrn4" path="res://models/cartesian_robot/Z-Axis.glb" id="7_61vcp"]
+[ext_resource type="Script" path="res://Scripts/LineDrawer.cs" id="8_y2fqf"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_hvjyb"]
 sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
@@ -147,12 +148,20 @@ variableIndex = 1
 [node name="Y-Axis-Mesh" parent="Robot/Frame/X-Axis/Y-Axis" instance=ExtResource("6_gd08h")]
 
 [node name="Z-Axis" type="Node3D" parent="Robot/Frame/X-Axis/Y-Axis" node_paths=PackedStringArray("commData")]
+transform = Transform3D(1, 0, 0, 0, 1, 9.31323e-10, 0, -9.31323e-10, 1, 0, 0, 0)
 script = ExtResource("5_32s1a")
 TranslactionGain = Vector3(0, 0.01, 0)
 commData = NodePath("../../../../../Master/CommData")
 variableIndex = 2
 
+[node name="TCP" type="Node3D" parent="Robot/Frame/X-Axis/Y-Axis/Z-Axis"]
+transform = Transform3D(1, 0, 0, 0, 0.999899, 0.014224, 0, -0.014224, 0.999899, 3.49876, 0.520167, -3.55872)
+
 [node name="Z-Axis-Mesh" parent="Robot/Frame/X-Axis/Y-Axis/Z-Axis" instance=ExtResource("7_61vcp")]
+
+[node name="LineRenderer" type="MeshInstance3D" parent="." node_paths=PackedStringArray("objectToTrack")]
+script = ExtResource("8_y2fqf")
+objectToTrack = NodePath("../Robot/Frame/X-Axis/Y-Axis/Z-Axis/TCP")
 
 [connection signal="text_changed" from="UI Control/IpAddressTextEdit" to="Master/TCPCommunication" method="SetServerIpAddress"]
 [connection signal="text_changed" from="UI Control/PortTextEdit" to="Master/TCPCommunication" method="SetServerPort"]
