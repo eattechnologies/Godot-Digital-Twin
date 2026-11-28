@@ -52,7 +52,7 @@ public partial class TCPCommunication : Node
 		catch(Exception e)
 		{
 			isConnected = false;
-			GD.Print(e);
+			GD.Print($"TCP connect to {serverIpAddress}:{serverPort} failed: {e.Message}. Is the PLC application in Run?");
 		}
 	}
 

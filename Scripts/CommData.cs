@@ -12,6 +12,16 @@ public byte[] ReceiveBytes = new byte[1024];
 
 [Export]
 public float[] ReceiveVariables = new float[64]; // size to whatever max variable count you expect
+
+
+public byte[] SendBytes = new byte[1024];
+
+[Export]
+public float[] SendVariables = new float[64]; // size to whatever max variable count you expect
+[Export]
+public int NumberOfSendVariables = 1;
+
+
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
@@ -30,6 +40,7 @@ public float[] ReceiveVariables = new float[64]; // size to whatever max variabl
 		}
 
 		ResetReceiveBytes();
+		AssemblySendBytes();
 
 	}
 
@@ -53,4 +64,16 @@ public float[] ReceiveVariables = new float[64]; // size to whatever max variabl
 			ReceiveBytes[i] = 0;
 		}
 	}
+
+	private void AssemblySendBytes()
+	{
+		for (int i = 0; i < dataHeader.Length; i++)
+		{
+			SendBytes[i] = (byte) dataHeader[i];
+		}
+		SendBytes[dataHeader.Length] = (byte) NumberOfSendVariables;
+		Buffer.BlockCopy(SendVariables, 0, SendBytes, dataHeader.Length + 1, NumberOfSendVariables*4);
+	}
+
+
 }

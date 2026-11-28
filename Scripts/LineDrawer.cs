@@ -43,8 +43,6 @@ public partial class LineDrawer : MeshInstance3D
         iMat.Set( "vertex_color_use_as_albedo", true );
         iMat.Set( "transparency", (int)BaseMaterial3D.TransparencyEnum.Alpha );
 
-        iMesh.SurfaceSetMaterial( 0, iMat );
-
         this.Mesh = iMesh;
         this.MaterialOverride = iMat;
 

@@ -1,0 +1,203 @@
+[gd_scene load_steps=18 format=3 uid="uid://bs6r425vbkxj"]
+
+[ext_resource type="Script" path="res://Scripts/CommData.cs" id="1_comm"]
+[ext_resource type="Script" path="res://Scripts/TCPCommunication.cs" id="2_tcp"]
+[ext_resource type="Script" path="res://addons/orbit-controls/orbit-controls.gd" id="3_orbit"]
+[ext_resource type="Script" path="res://Scripts/SingleDofObject.cs" id="4_dof"]
+[ext_resource type="Script" path="res://Scripts/LineDrawer.cs" id="5_line"]
+[ext_resource type="PackedScene" uid="uid://clxfj20i5dya4" path="res://models/articulated/Frame.glb" id="6_frame"]
+[ext_resource type="PackedScene" uid="uid://cn710fe2wi8an" path="res://models/articulated/Ax01.glb" id="7_ax1"]
+[ext_resource type="PackedScene" uid="uid://cu4j438qv2uyh" path="res://models/articulated/Ax02.glb" id="8_ax2"]
+[ext_resource type="PackedScene" uid="uid://cqls762mlx5pk" path="res://models/articulated/Ax03.glb" id="9_ax3"]
+[ext_resource type="PackedScene" uid="uid://bst057npm8bkt" path="res://models/articulated/Ax04.glb" id="10_ax4"]
+[ext_resource type="PackedScene" uid="uid://dgf72b3bodtiv" path="res://models/articulated/Ax05.glb" id="11_ax5"]
+[ext_resource type="PackedScene" uid="uid://c463y7nb3i3bc" path="res://models/articulated/Ax06.glb" id="12_ax6"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+ground_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("Sky_mat")
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_sky_contribution = 0.65
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="Floor_mat"]
+albedo_color = Color(0.0705882, 0.447059, 0.309804, 1)
+
+[sub_resource type="BoxMesh" id="Floor_mesh"]
+material = SubResource("Floor_mat")
+
+[node name="Main Scene" type="Node3D"]
+
+[node name="Master" type="Node3D" parent="."]
+
+[node name="CommData" type="Node3D" parent="Master"]
+script = ExtResource("1_comm")
+
+[node name="TCPCommunication" type="Node3D" parent="Master" node_paths=PackedStringArray("serverIpAddressText", "serverPortText", "connectButton", "disconnectButton", "commData")]
+script = ExtResource("2_tcp")
+serverIpAddressText = NodePath("../../UI Control/IpAddressTextEdit")
+serverPortText = NodePath("../../UI Control/PortTextEdit")
+connectButton = NodePath("../../UI Control/Connect")
+disconnectButton = NodePath("../../UI Control/Disconnect")
+commData = NodePath("../CommData")
+
+[node name="UI Control" type="Control" parent="."]
+layout_mode = 3
+anchor_right = 0.048
+anchor_bottom = 0.034
+offset_right = 397.704
+offset_bottom = 233.968
+
+[node name="IpAddressTextEdit" type="TextEdit" parent="UI Control"]
+layout_mode = 0
+offset_left = 245.0
+offset_top = 25.0
+offset_right = 423.0
+offset_bottom = 53.0
+placeholder_text = "Type your IP"
+
+[node name="Label" type="Label" parent="UI Control"]
+layout_mode = 0
+offset_left = 95.0
+offset_top = 27.0
+offset_right = 235.0
+offset_bottom = 53.0
+text = "Target Ip Address:"
+
+[node name="PortTextEdit" type="TextEdit" parent="UI Control"]
+layout_mode = 0
+offset_left = 249.0
+offset_top = 75.0
+offset_right = 427.0
+offset_bottom = 103.0
+placeholder_text = "Port"
+
+[node name="Label2" type="Label" parent="UI Control"]
+layout_mode = 0
+offset_left = 93.0
+offset_top = 75.0
+offset_right = 233.0
+offset_bottom = 101.0
+text = "Target Port:"
+
+[node name="Connect" type="Button" parent="UI Control"]
+layout_mode = 0
+offset_left = 102.0
+offset_top = 119.0
+offset_right = 262.0
+offset_bottom = 163.0
+text = "Connect"
+
+[node name="Disconnect" type="Button" parent="UI Control"]
+layout_mode = 0
+offset_left = 286.0
+offset_top = 118.0
+offset_right = 446.0
+offset_bottom = 162.0
+text = "Disconnect"
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.98007, 0.19867, 0, -0.19867, 0.98007, 0, 7, 22)
+
+[node name="OrbitControls" type="Node3D" parent="."]
+script = ExtResource("3_orbit")
+_camera = NodePath("../Camera3D")
+target = Vector3(0, 5, 0)
+
+[node name="Environment" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment"]
+environment = SubResource("Env_1")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment"]
+transform = Transform3D(-0.775135, -0.631724, 0.00946769, -0.411095, 0.515686, 0.75171, -0.479756, 0.578785, -0.659425, 0, 12, 0)
+shadow_enabled = true
+
+[node name="Floor" type="Node3D" parent="."]
+transform = Transform3D(100, 0, 0, 0, 0.2, 0, 0, 0, 100, 0, -0.1, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("Floor_mesh")
+
+[node name="Robot" type="Node3D" parent="."]
+
+[node name="Frame" type="Node3D" parent="Robot"]
+
+[node name="Frame-Mesh" parent="Robot/Frame" instance=ExtResource("6_frame")]
+
+[node name="J1" type="Node3D" parent="Robot" node_paths=PackedStringArray("commData")]
+script = ExtResource("4_dof")
+RotationGain = Vector3(0, 1, 0)
+commData = NodePath("../../Master/CommData")
+
+[node name="J1-Mesh" parent="Robot/J1" instance=ExtResource("7_ax1")]
+
+[node name="J2" type="Node3D" parent="Robot/J1" node_paths=PackedStringArray("commData")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.75, 0)
+script = ExtResource("4_dof")
+RotationGain = Vector3(0, 0, 1)
+commData = NodePath("../../../Master/CommData")
+variableIndex = 1
+
+[node name="J2-Mesh" parent="Robot/J1/J2" instance=ExtResource("8_ax2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.75, 0)
+
+[node name="J3" type="Node3D" parent="Robot/J1/J2" node_paths=PackedStringArray("commData")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+script = ExtResource("4_dof")
+RotationGain = Vector3(0, 0, 1)
+commData = NodePath("../../../../Master/CommData")
+variableIndex = 2
+
+[node name="J3-Mesh" parent="Robot/J1/J2/J3" instance=ExtResource("9_ax3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.65, 0)
+
+[node name="J4" type="Node3D" parent="Robot/J1/J2/J3" node_paths=PackedStringArray("commData")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.2)
+script = ExtResource("4_dof")
+RotationGain = Vector3(0, 1, 0)
+commData = NodePath("../../../../../Master/CommData")
+variableIndex = 3
+
+[node name="J4-Mesh" parent="Robot/J1/J2/J3/J4" instance=ExtResource("10_ax4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.65, 0.2)
+
+[node name="J5" type="Node3D" parent="Robot/J1/J2/J3/J4" node_paths=PackedStringArray("commData")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+script = ExtResource("4_dof")
+RotationGain = Vector3(0, 0, 1)
+commData = NodePath("../../../../../../Master/CommData")
+variableIndex = 4
+
+[node name="J5-Mesh" parent="Robot/J1/J2/J3/J4/J5" instance=ExtResource("11_ax5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9.75, 0.2)
+
+[node name="J6" type="Node3D" parent="Robot/J1/J2/J3/J4/J5" node_paths=PackedStringArray("commData")]
+script = ExtResource("4_dof")
+RotationGain = Vector3(0, 1, 0)
+commData = NodePath("../../../../../../../Master/CommData")
+variableIndex = 5
+
+[node name="J6-Mesh" parent="Robot/J1/J2/J3/J4/J5/J6" instance=ExtResource("12_ax6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9.75, 0.2)
+
+[node name="TCP" type="Node3D" parent="Robot/J1/J2/J3/J4/J5/J6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+
+[node name="LineRenderer" type="MeshInstance3D" parent="." node_paths=PackedStringArray("objectToTrack")]
+script = ExtResource("5_line")
+objectToTrack = NodePath("../Robot/J1/J2/J3/J4/J5/J6/TCP")
+MaxNumberOfPoints = 400
+
+[connection signal="text_changed" from="UI Control/IpAddressTextEdit" to="Master/TCPCommunication" method="SetServerIpAddress"]
+[connection signal="text_changed" from="UI Control/PortTextEdit" to="Master/TCPCommunication" method="SetServerPort"]
+[connection signal="button_down" from="UI Control/Connect" to="Master/TCPCommunication" method="ConnectToTcpServer"]
+[connection signal="button_down" from="UI Control/Disconnect" to="Master/TCPCommunication" method="CloseConnection"]
