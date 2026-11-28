@@ -46,7 +46,7 @@ CASE uiState OF
 		fbMoveDirectAbsolute3.TransitionParameter[0] := lrTransitionZone;
 		fbMoveDirectAbsolute3.BufferMode := MC_BUFFER_MODE.BlendingPrevious;	
 		xStartMoveDirectAbsolute3 := TRUE;
-		IF fbMoveDirectAbsolute3.Done THEN
+		IF fbMoveDirectAbsolute3.Done AND GVL_ApplicationData.xPresenceSensor THEN
 			uiState := 50;						
 		END_IF
 	
@@ -56,6 +56,7 @@ CASE uiState OF
 		fbMoveLinearAbsolute4.BufferMode := MC_BUFFER_MODE.BlendingPrevious;	
 		xStartMoveLinearAbsolute4 := TRUE;
 		IF fbMoveLinearAbsolute4.Done THEN
+			GVL_ApplicationData.xPickObject := TRUE;
 			xStartMoveLinearAbsolute1 := FALSE;
 			xStartMoveLinearAbsolute2 := FALSE;
 			xStartMoveLinearAbsolute3 := FALSE;
@@ -87,6 +88,7 @@ CASE uiState OF
 		fbMoveLinearAbsolute1.BufferMode := MC_BUFFER_MODE.BlendingPrevious;	
 		xStartMoveLinearAbsolute1 := TRUE;
 		IF fbMoveLinearAbsolute1.Done THEN
+			GVL_ApplicationData.xPickObject := FALSE;
 			xStartMoveLinearAbsolute1 := FALSE;
 			xStartMoveLinearAbsolute2 := FALSE;
 			xStartMoveLinearAbsolute3 := FALSE;

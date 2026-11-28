@@ -25,6 +25,6 @@ stDigitalTwinData.arDataVariablesToSend[5] := GVL_ApplicationData.RobotJointPosi
 stDigitalTwinData.arDataVariablesToSend[6] := GVL_ApplicationData.RobotJointPositions[6];
 
 
-fbDigitalTwinTCPCommunication(i_xEnable:= TRUE, iq_stConfiguration:= stDigitalTwinConfiguration, iq_stData:= stDigitalTwinData);
+fbDigitalTwinTCPCommunication(i_xEnable:= TRUE, i_xPickObject:= GVL_ApplicationData.xPickObject, iq_stConfiguration:= stDigitalTwinConfiguration, iq_stData:= stDigitalTwinData);
 
 GVL_ApplicationData.xPresenceSensor := stDigitalTwinData.arDataVariablesToReceive[1] <> 0;

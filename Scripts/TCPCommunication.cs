@@ -22,6 +22,11 @@ public partial class TCPCommunication : Node
 	private bool isConnected;
 	private volatile bool closingByUser;
 
+	// Seconds between CRD frames sent to the PLC
+	[Export]
+	public float sendTime = 0.05f;
+	private double sendTimer;
+
 	[Export]
 	private CommData commData;
 
@@ -68,20 +73,19 @@ public partial class TCPCommunication : Node
 
 	private void ListenForData()
 	{
+		byte[] buffer = new byte[1024];
 		try
 		{
-			while (true)
+			using (stream = socketConnection.GetStream())
 			{
-				using (stream = socketConnection.GetStream())
+				int length;
+				while ((length = stream.Read(buffer, 0, buffer.Length)) != 0)
 				{
-					int length;
-					while ((length = stream.Read(commData.ReceiveBytes, 0, commData.ReceiveBytes.Length)) != 0)
-					{
-						stream.Flush();
-					}
+					commData.Feed(buffer, length);
 				}
 			}
-
+			// Server closed the connection
+			isConnected = false;
 		} catch (Exception e)
 		{
 			isConnected = false;
@@ -91,7 +95,19 @@ public partial class TCPCommunication : Node
 		}
 	}
 
-
+	private void SendData()
+	{
+		try
+		{
+			socketConnection.GetStream().Write(commData.SendBytes, 0, commData.SendLength);
+		}
+		catch (Exception e)
+		{
+			isConnected = false;
+			if (!closingByUser)
+				GD.Print($"TCP send failed: {e.Message}");
+		}
+	}
 
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
@@ -107,5 +123,14 @@ public partial class TCPCommunication : Node
 	{
 		connectButton.Visible = !isConnected;
 		disconnectButton.Visible = isConnected;
+
+		if (!isConnected)
+			return;
+		sendTimer += delta;
+		if (sendTimer >= sendTime)
+		{
+			sendTimer = 0;
+			SendData();
+		}
 	}
 }

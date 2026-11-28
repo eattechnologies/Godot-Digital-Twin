@@ -3,6 +3,7 @@ PROGRAM PLC_PRG
 VAR
 	xStart						:	BOOL;
 	uiState						:	UINT;	
+	xProductSensor				:	BOOL;
 
 	fbGroupEnable				:	MC_GroupEnable;
 	fbGroupPower				:	SMC_GroupPower;
